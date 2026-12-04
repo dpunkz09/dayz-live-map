@@ -49,3 +49,20 @@ test('authenticated new control gets engine reading; old clients and probes reta
  assert.equal(await (await send(old)).text(),'idle');assert.equal(status().fpsSource,'legacy');
  const rev=status().revision;assert.equal(await (await send({...control,probe:true})).text(),'idle');assert.equal(status().revision,rev);
 });
+
+test('Linux RPT filename and exact real engine FPS format from supplied log',async t=>{
+ const dir=await temp(t),path=join(dir,'DayZServer_2026-12-05_02-48-02.RPT');
+ const reader=new RptFPSReader();
+ await writeFile(path,' 2:52:56 Average server FPS: 1535.50 (measured interval: 2 s)\n');
+ assert.equal(await reader.poll(dir),null);
+ await appendFile(path,' 2:52:58 Average server FPS: 2201.00 (measured interval: 2 s)\n');
+ assert.equal(await reader.poll(dir),2201);
+});
+test('mixed Linux and Windows filenames select latest timestamp, not prefix',async t=>{
+ const dir=await temp(t),old=join(dir,'DayZServer_x64_2026-12-04_23-59-34.RPT'),latest=join(dir,'DayZServer_2026-12-05_02-48-02.RPT');
+ await writeFile(old,line(14));await writeFile(latest,line(2100));await writeFile(join(dir,'DayZServer_fake.RPT'),line(1));
+ const reader=new RptFPSReader();assert.equal(await reader.poll(dir),null);
+ await appendFile(old,line(14));await appendFile(latest,line(2424));assert.equal(await reader.poll(dir),2424);
+ const next=join(dir,'DayZServer_x64_2026-12-05_03-00-00.RPT');await writeFile(next,line(2000));assert.equal(await reader.poll(dir),null);
+ await appendFile(next,line(2001));assert.equal(await reader.poll(dir),2001);
+});
