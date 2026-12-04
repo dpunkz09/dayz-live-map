@@ -1,0 +1,6 @@
+{
+  "default": {"size": 15360},
+  "chernarusplus": {"size": 15360, "layers": {"Satellite": "/maps/chernarusplus-satellite.jpg", "Topographic": "/maps/chernarusplus-topographic.jpg"}},
+  "takistanplus": {"size": 12800, "layers": {"Satellite": "/maps/takistanplus-satellite.jpg", "Topographic": "/maps/takistanplus-topographic.jpg"}},
+  "enoch": {"size": 12800, "layers": {"Satellite": "/maps/enoch-satellite.jpg", "Topographic": "/maps/enoch-topographic.jpg"}}
+}
