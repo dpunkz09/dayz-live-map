@@ -1,3 +1,4 @@
+import { getEngineFPS } from '../../../lib/rpt-fps.mjs';
 import {readJSON,secretOK,validate,put,headers,acceptControl,acceptChunk} from '../../../lib/core.mjs';
 export const runtime='nodejs';
 // Fixed, rate-limited messages: never log request bodies, keys or player names.
@@ -16,7 +17,10 @@ export async function POST(req){
   if(!secretOK(body?.key,expected))return reject(401,'unauthorized','Incoming ingest key does not match');
   if(body?.version===2){
     if(body.channel==='control'){
-      const reply=acceptControl(body);return reply?new Response(reply,{headers}):reject(422,'invalid control','Invalid performance/presence payload');
+      const reply=acceptControl(body);if(!reply)return reject(422,'invalid control','Invalid performance/presence payload');
+      // Only v0.2.3 clients negotiate the extended reply; legacy and probes unchanged.
+      if(body.fpsSource!==undefined&&body.probe!==true){const fps=await getEngineFPS(process.env.DAYZ_PROFILES_DIR);return new Response(`${reply}:${fps??0}`,{headers});}
+      return new Response(reply,{headers});
     }
     const reply=acceptChunk(body);
     if(reply==='reset')return reject(409,'reset','Snapshot baseline or chunk order mismatch; full refresh required');
